@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "simulator", "runtimeExecutable": "node", "runtimeArgs": ["simulator/server.mjs"], "port": 4180 }
+  ]
+}
