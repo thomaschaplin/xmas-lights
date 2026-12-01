@@ -42,7 +42,7 @@ The simulator runs the real sketches on your computer and shows them on a virtua
 node simulator/server.mjs
 ```
 
-Open <http://localhost:4180> and pick a show. Every time you save a sketch it rebuilds and restarts in about half a second, and compile errors appear on the page. New show folders appear in the list by themselves.
+Open <http://localhost:4180> and pick a show. If that port is taken, put `PORT=4181` (or any free port) before the command. Every time you save a sketch it rebuilds and restarts in about half a second, and compile errors appear on the page. New show folders appear in the list by themselves.
 
 - **Pattern** holds one pattern on repeat while you work on it. It works for any sketch with a `patterns[]` list and a `current` index.
 - **Pause**, **Step** and **Speed** help you check fast effects. Space pauses and the right arrow steps.
@@ -106,6 +106,10 @@ Each pattern is a plain function. To add your own, write a new one, then add it 
 ## ⚠️ A note on flashing lights
 
 The `rave` show flashes in time with the beat. If anyone watching is sensitive to flashing lights, pick one of the calmer shows such as `christmas`, `blues` or `rainbow`.
+
+## 📄 Licence
+
+[MIT](LICENSE). The simulator's [`FastLED.h`](simulator/shim/FastLED.h) is adapted from [FastLED](https://github.com/FastLED/FastLED), which is also MIT licensed ([notice](simulator/shim/LICENSE-FastLED)).
 
 ---
 
