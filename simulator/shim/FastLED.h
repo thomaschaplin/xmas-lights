@@ -1,5 +1,6 @@
 // A stand-in for the parts of FastLED that light shows use. The integer maths
 // mirrors FastLED's 8-bit routines so colours and fades round the same way.
+// Adapted from FastLED, copyright (c) 2013 FastLED, MIT licensed: see LICENSE-FastLED.
 #pragma once
 #include "Arduino.h"
 #include <vector>
