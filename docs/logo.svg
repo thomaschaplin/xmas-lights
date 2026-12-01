@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="xmas-lights: a Christmas tree made from a string of lights">
+  <style>
+    .b { animation: twinkle 2s ease-in-out infinite; }
+    @keyframes twinkle { 50% { opacity: .5; } }
+    @media (prefers-reduced-motion: reduce) { .b { animation: none; } }
+  </style>
+  <rect width="256" height="256" rx="56" fill="#151a24"/>
+  <path d="M128 46 L212 206 Q128 226 44 206 Z" fill="#1d4a38" stroke="#1d4a38" stroke-width="10" stroke-linejoin="round"/>
+  <path d="M112 219 h32 v14 q0 4 -4 4 h-24 q-4 0 -4 -4 z" fill="#8a6542"/>
+  <path d="M128 52 C118 72 104 82 100 88 C92 104 150 98 160 112 C170 130 92 122 80 140 C70 160 168 146 182 166 C194 186 84 172 60 196" fill="none" stroke="#0b1f17" stroke-width="4" stroke-linecap="round"/>
+  <g class="b" style="animation-delay:-2.0s"><circle cx="109.7" cy="77.5" r="15" fill="#ff5247" opacity=".2"/><circle cx="109.7" cy="77.5" r="7.5" fill="#ff5247"/><circle cx="107.9" cy="75.5" r="2.4" fill="#fff" opacity=".75"/></g>
+  <g class="b" style="animation-delay:-0.4s"><circle cx="108.6" cy="97.9" r="15" fill="#ffc24d" opacity=".2"/><circle cx="108.6" cy="97.9" r="7.5" fill="#ffc24d"/><circle cx="106.8" cy="95.9" r="2.4" fill="#fff" opacity=".75"/></g>
+  <g class="b" style="animation-delay:-0.8s"><circle cx="138.2" cy="103.1" r="15" fill="#4ade80" opacity=".2"/><circle cx="138.2" cy="103.1" r="7.5" fill="#4ade80"/><circle cx="136.4" cy="101.1" r="2.4" fill="#fff" opacity=".75"/></g>
+  <g class="b" style="animation-delay:-1.2s"><circle cx="160.2" cy="117.3" r="15" fill="#45b8ff" opacity=".2"/><circle cx="160.2" cy="117.3" r="7.5" fill="#45b8ff"/><circle cx="158.4" cy="115.3" r="2.4" fill="#fff" opacity=".75"/></g>
+  <g class="b" style="animation-delay:-1.6s"><circle cx="130.2" cy="125.7" r="15" fill="#c77dff" opacity=".2"/><circle cx="130.2" cy="125.7" r="7.5" fill="#c77dff"/><circle cx="128.4" cy="123.7" r="2.4" fill="#fff" opacity=".75"/></g>
+  <g class="b" style="animation-delay:-2.0s"><circle cx="100.8" cy="130.2" r="15" fill="#ff5247" opacity=".2"/><circle cx="100.8" cy="130.2" r="7.5" fill="#ff5247"/><circle cx="99.0" cy="128.2" r="2.4" fill="#fff" opacity=".75"/></g>
+  <g class="b" style="animation-delay:-0.4s"><circle cx="80.0" cy="145.0" r="15" fill="#ffc24d" opacity=".2"/><circle cx="80.0" cy="145.0" r="7.5" fill="#ffc24d"/><circle cx="78.2" cy="143.0" r="2.4" fill="#fff" opacity=".75"/></g>
+  <g class="b" style="animation-delay:-0.8s"><circle cx="109.9" cy="152.2" r="15" fill="#4ade80" opacity=".2"/><circle cx="109.9" cy="152.2" r="7.5" fill="#4ade80"/><circle cx="108.1" cy="150.2" r="2.4" fill="#fff" opacity=".75"/></g>
+  <g class="b" style="animation-delay:-1.2s"><circle cx="139.7" cy="154.2" r="15" fill="#45b8ff" opacity=".2"/><circle cx="139.7" cy="154.2" r="7.5" fill="#45b8ff"/><circle cx="137.9" cy="152.2" r="2.4" fill="#fff" opacity=".75"/></g>
+  <g class="b" style="animation-delay:-1.6s"><circle cx="168.9" cy="158.5" r="15" fill="#c77dff" opacity=".2"/><circle cx="168.9" cy="158.5" r="7.5" fill="#c77dff"/><circle cx="167.1" cy="156.5" r="2.4" fill="#fff" opacity=".75"/></g>
+  <g class="b" style="animation-delay:-2.0s"><circle cx="174.7" cy="174.9" r="15" fill="#ff5247" opacity=".2"/><circle cx="174.7" cy="174.9" r="7.5" fill="#ff5247"/><circle cx="172.9" cy="172.9" r="2.4" fill="#fff" opacity=".75"/></g>
+  <g class="b" style="animation-delay:-0.4s"><circle cx="145.8" cy="178.7" r="15" fill="#ffc24d" opacity=".2"/><circle cx="145.8" cy="178.7" r="7.5" fill="#ffc24d"/><circle cx="144.0" cy="176.7" r="2.4" fill="#fff" opacity=".75"/></g>
+  <g class="b" style="animation-delay:-0.8s"><circle cx="116.8" cy="180.8" r="15" fill="#4ade80" opacity=".2"/><circle cx="116.8" cy="180.8" r="7.5" fill="#4ade80"/><circle cx="115.0" cy="178.8" r="2.4" fill="#fff" opacity=".75"/></g>
+  <g class="b" style="animation-delay:-1.2s"><circle cx="85.6" cy="185.0" r="15" fill="#45b8ff" opacity=".2"/><circle cx="85.6" cy="185.0" r="7.5" fill="#45b8ff"/><circle cx="83.8" cy="183.0" r="2.4" fill="#fff" opacity=".75"/></g>
+  <g class="b" style="animation-delay:-1.6s"><circle cx="60.0" cy="196.0" r="15" fill="#c77dff" opacity=".2"/><circle cx="60.0" cy="196.0" r="7.5" fill="#c77dff"/><circle cx="58.2" cy="194.0" r="2.4" fill="#fff" opacity=".75"/></g>
+  <polygon points="128.0,22.0 133.0,35.1 147.0,35.8 136.1,44.6 139.8,58.2 128.0,50.5 116.2,58.2 119.9,44.6 109.0,35.8 123.0,35.1" fill="#ffd166" stroke="#ffd166" stroke-width="3" stroke-linejoin="round"/>
+</svg>

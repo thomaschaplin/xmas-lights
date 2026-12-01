@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>xmas-lights simulator</title>
+<link rel="icon" href="data:,">
+<style>
+/* An evening living room. The scene fills the window; controls sit on dark, lamplit walnut. */
+:root {
+  --ground: #12151d; --panel: #1a1614; --raised: #2a2320; --line: #3a302b; --text: #f1e8dd; --dim: #ab9c8d; --lamp: #f0c27c; --ink: #2a1a08; --bad: #ff9f8c;
+  --display: "Hoefler Text", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --ui: "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--ground); color: var(--text); font: 15px/1.4 var(--ui); display: grid; grid-template-columns: 272px minmax(0, 1fr); }
+button, select, input { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--lamp); outline-offset: 2px; }
+button, select { cursor: pointer; }
+
+nav { background: var(--panel); padding: 26px 14px 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 26px; box-shadow: 8px 0 30px #0006; z-index: 1; }
+h1 { font: italic 400 30px/1 var(--display); margin: 0 12px; }
+h2 { font-size: 13px; font-weight: 500; color: var(--dim); margin: 0 12px 8px; }
+.list { display: flex; flex-direction: column; gap: 2px; }
+nav button { border: 0; border-radius: 8px; background: none; text-align: left; padding: 8px 12px; overflow-wrap: anywhere; }
+nav button:hover { background: #ffffff0a; }
+nav button[aria-pressed=true] { background: var(--raised); }
+#shows button { display: grid; gap: 6px; font-weight: 500; }
+#shows canvas { width: 100%; height: 5px; border-radius: 3px; background: #0005; opacity: .62; }
+#shows button:hover canvas, #shows [aria-pressed=true] canvas { opacity: 1; }
+#patterns button { padding-block: 5px; color: var(--dim); display: flex; gap: 10px; align-items: center; }
+#patterns [aria-pressed=true], #patterns .playing { color: var(--text); }
+#patterns button::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #ffffff1c; flex: none; }
+#patterns .playing::before { background: var(--lamp); box-shadow: 0 0 8px var(--lamp); }
+
+main { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+.stage { flex: 1; min-height: 240px; position: relative; overflow: hidden; }
+#view { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#tip { position: absolute; pointer-events: none; background: #120f0ded; border-radius: 6px; padding: 4px 9px; font: 12px var(--mono); white-space: nowrap; }
+.problem { position: absolute; inset: 20px 20px auto; max-height: 60%; overflow: auto; background: #2b1513f2; border: 1px solid #80453c; border-radius: 10px; padding: 14px 18px; }
+.problem strong { color: var(--bad); }
+pre { margin: 8px 0 0; font: 12.5px/1.45 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+#serial { margin: 0; padding: 10px 24px; max-height: 110px; overflow: auto; background: #120f0d; color: var(--dim); }
+
+footer { background: var(--panel); padding: 14px 24px 16px; display: grid; gap: 14px; box-shadow: 0 -8px 30px #0006; z-index: 1; }
+#strip { width: 100%; height: 38px; display: block; }
+.controls { display: flex; flex-wrap: wrap; gap: 12px 22px; align-items: center; }
+.controls label { display: flex; gap: 9px; align-items: center; color: var(--dim); }
+.group { display: flex; gap: 8px; }
+.group button, select { border: 0; border-radius: 99px; background: var(--raised); padding: 8px 16px; }
+.group button:hover, select:hover { background: #372e29; }
+.group button:active { transform: translateY(1px); }
+#play { min-width: 88px; background: var(--lamp); color: var(--ink); font-weight: 600; }
+#play:hover { background: #f8d298; }
+select { appearance: none; padding: 7px 30px 7px 14px; color: var(--text); background: var(--raised) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%23ab9c8d' stroke-width='1.6'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E") no-repeat right 12px center; }
+#dim { appearance: none; width: 34px; height: 20px; margin: 0; border-radius: 99px; background: var(--raised); position: relative; cursor: pointer; }
+#dim::after { content: ""; position: absolute; inset: 3px auto 3px 3px; width: 14px; border-radius: 50%; background: var(--dim); transition: transform .15s; }
+#dim:checked { background: #6d5230; }
+#dim:checked::after { transform: translateX(14px); background: var(--lamp); }
+#stats { margin-left: auto; font-variant-numeric: tabular-nums; font-size: 13px; color: var(--dim); display: flex; flex-wrap: wrap; gap: 4px 18px; align-items: center; }
+#clock { min-width: 48px; text-align: right; }
+#power { display: flex; gap: 10px; align-items: center; }
+#power i { width: 72px; height: 5px; border-radius: 3px; background: linear-gradient(var(--lamp) 0 0) 0 / var(--load, 0%) no-repeat var(--raised); }
+#power.over { color: var(--bad); }
+#power.over i { background: var(--bad); }
+@media (prefers-reduced-motion: reduce) { #dim::after { transition: none; } }
+@media (max-width: 760px) {
+  body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; height: auto; min-height: 100%; }
+  nav { gap: 14px; padding: 18px 8px 12px; }
+  h2 { display: none; }
+  .list { flex-direction: row; overflow-x: auto; }
+  .list button { flex: none; white-space: nowrap; }
+  #shows button { width: 124px; }
+  .stage { min-height: 460px; }
+  footer { padding-inline: 16px; }
+  #stats { margin-left: 0; }
+}
+</style>
+<nav>
+  <h1>xmas-lights</h1>
+  <section><h2>Show</h2><div class="list" id="shows"></div></section>
+  <section id="patternBox" hidden><h2>Pattern</h2><div class="list" id="patterns"></div></section>
+</nav>
+<main>
+  <div class="stage">
+    <canvas id="view" role="img" aria-label="Christmas tree lit by the simulated LEDs"></canvas>
+    <div id="tip" hidden></div>
+    <div class="problem" id="problem" role="alert" hidden><strong id="problemTitle"></strong><pre id="problemText"></pre></div>
+  </div>
+  <pre id="serial" aria-label="Serial output" hidden></pre>
+  <footer>
+    <canvas id="strip" role="img" aria-label="The LED strip laid flat, first light on the left"></canvas>
+    <div class="controls">
+    <div class="group">
+      <button id="play" title="Space">Pause</button>
+      <button id="step" title="Right arrow: advance 1/60 second">Step</button>
+      <button id="restart">Restart</button>
+    </div>
+    <label>Speed <select id="speed"><option value="0.1">0.1×</option><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="5">5×</option></select></label>
+    <label>Strip order <select id="order" title="The colour order your physical LEDs expect"><option>RGB</option><option>GRB</option><option>BRG</option><option>RBG</option><option>GBR</option><option>BGR</option></select></label>
+    <label title="Dim the preview by the sketch's BRIGHTNESS setting"><input type="checkbox" id="dim"> Real brightness</label>
+    <div id="stats"><span id="status" role="status">Connecting</span><span id="clock"></span><span id="power" title="Estimate: 20 mA per colour channel at full, plus 1 mA idle per LED. USB supplies about 500 mA."><i></i><span id="draw"></span></span></div>
+    </div>
+  </footer>
+</main>
+<script type="module">
+import { Scene } from '/scene.js';
+// LEDs dim linearly but screens don't, so convert or colours look too dark.
+const screen = v => Math.round(255 * Math.pow(v / 255, 1 / 2.2));
+const $ = id => document.getElementById(id);
+const canvas = $('view'), strip = $('strip'), scene = new Scene(canvas);
+let source, id, show, held = -1, playing = -1, paused = false, dirty = true;
+let wire = new Uint8Array(0), bright = 255, cells = [];
+let names = [];
+
+function remember(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch { return null; } }
+function command(name, value = 0) {
+  if (id) fetch(`/command?id=${id}&name=${name}&value=${value}`, { method: 'POST' }).catch(() => {});
+}
+function button(text, pressed, click) {
+  const b = document.createElement('button');
+  b.textContent = text;
+  b.setAttribute('aria-pressed', pressed);
+  b.onclick = click;
+  return b;
+}
+const spoken = s => { const t = s.replace(/[-_]/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase(); return t[0].toUpperCase() + t.slice(1); };
+const previews = new Map();
+// Each show's button carries a real frame from that show.
+async function preview(name, c) {
+  if (!previews.has(name)) previews.set(name, fetch('/preview?show=' + encodeURIComponent(name)).then(r => r.ok ? r.json() : []).catch(() => []));
+  const px = await previews.get(name), g = c.getContext('2d');
+  c.width = px.length || 1;
+  px.forEach((p, i) => { g.fillStyle = `rgb(${p.map(screen)})`; g.fillRect(i, 0, 1, 1); });
+}
+function drawShows(list) {
+  $('shows').replaceChildren(...list.map(s => {
+    const b = button(spoken(s), s === show, () => open(s)), c = document.createElement('canvas');
+    c.height = 1;
+    b.title = `${s}/${s}.ino`;
+    b.append(c);
+    preview(s, c);
+    return b;
+  }));
+}
+function drawPatterns() {
+  $('patternBox').hidden = !names.length;
+  $('patterns').replaceChildren(button('Play all in turn', held < 0, () => hold(-1)), ...names.map((n, i) => {
+    const b = button(spoken(n), held === i, () => hold(i));
+    b.title = n + '()';
+    if (i === playing) b.className = 'playing';
+    return b;
+  }));
+}
+function hold(n) {
+  held = n;
+  command('pattern', n);
+  if (paused && n >= 0) command('step', 60000);
+  drawPatterns();
+}
+function setPaused(p) {
+  paused = p;
+  $('play').textContent = p ? 'Play' : 'Pause';
+}
+function problem(title, text) {
+  $('problem').hidden = !title;
+  $('problemTitle').textContent = title || '';
+  $('problemText').textContent = text || '';
+}
+
+function open(name) {
+  source?.close();
+  show = name;
+  id = null; names = []; held = playing = -1; wire = new Uint8Array(0);
+  setPaused(false);
+  $('serial').hidden = true; $('serial').textContent = '';
+  problem(); drawPatterns(); layout();
+  $('clock').textContent = $('draw').textContent = '';
+  $('power').hidden = true;
+  history.replaceState(null, '', '#' + name);
+  fetch('/shows').then(r => r.json()).then(drawShows).catch(() => {});
+  const es = source = new EventSource('/run?show=' + encodeURIComponent(name));
+  const on = (type, fn) => es.addEventListener(type, e => { if (es === source) fn(JSON.parse(e.data)); });
+  on('hello', d => {  // also fires when the page reconnects, so restore what was chosen
+    id = d.id;
+    command('speed', $('speed').value);
+    if (held >= 0) command('pattern', held);
+    if (paused) command('pause', 1);
+  });
+  on('shows', drawShows);
+  on('building', () => { $('status').textContent = 'Building'; });
+  on('failed', d => {
+    const build = /error:|compiler/.test(d.error);
+    problem(build ? (wire.length ? 'This save doesn’t compile, so the last working version is still shown' : 'This sketch doesn’t compile') : 'The sketch stopped', d.error);
+    $('status').textContent = build ? 'Build failed' : 'Stopped';
+  });
+  on('started', d => {
+    problem();
+    previews.delete(show);
+    names = d.patterns;
+    playing = -1;
+    if (held >= names.length) held = -1;
+    $('serial').textContent = ''; $('serial').hidden = true;
+    $('status').textContent = d.ms < 100 ? '' : `Built in ${(d.ms / 1000).toFixed(1)} s`;
+    drawPatterns();
+  });
+  on('pattern', n => { playing = n; drawPatterns(); });
+  on('serial', text => {
+    const s = $('serial');
+    s.hidden = false;
+    s.textContent = (s.textContent + text).slice(-8000);
+    s.scrollTop = s.scrollHeight;
+  });
+  on('frame', text => {
+    const [ms, b, hex = ''] = text.split(' ');
+    const n = hex.length / 2, grew = n !== wire.length;
+    if (grew) wire = new Uint8Array(n);
+    for (let i = 0; i < n; i++) wire[i] = parseInt(hex.substr(i * 2, 2), 16);
+    bright = +b;
+    if (grew) layout();
+    $('clock').textContent = `${(ms / 1000).toFixed(1)} s`;
+    dirty = true;
+  });
+  es.onerror = () => { if (es === source) { id = null; $('status').textContent = 'Disconnected. Is the simulator still running?'; } };
+}
+
+// Wire bytes to the colours the strip would light.
+function colour(i) {
+  const o = $('order').value, c = { R: 0, G: 0, B: 0 };
+  for (let k = 0; k < 3; k++) c[o[k]] = wire[i * 3 + k];
+  return [c.R, c.G, c.B];
+}
+
+function layout() {
+  const n = wire.length / 3, d = Math.min(devicePixelRatio || 1, 2);
+  const r = canvas.getBoundingClientRect();
+  scene.layout(r.width, r.height, n);
+  const w = strip.clientWidth, h = strip.clientHeight;
+  strip.width = w * d; strip.height = h * d;
+  strip.getContext('2d').setTransform(d, 0, 0, d, 0, 0);
+  // One row, or several once the lights would be too small to see.
+  const per = Math.max(1, Math.min(n, Math.floor(w / 6))), rows = Math.ceil(n / per) || 1;
+  const step = w / per, rh = rows === 1 ? 22 : h / rows, box = Math.max(1, Math.min(step - 2, rh - 2, 18));
+  cells = [];
+  for (let i = 0; i < n; i++) cells.push([(i % per + 0.5) * step, (Math.floor(i / per) + 0.5) * rh, box, rows]);
+  dirty = true;
+}
+
+// 5050 packages: a square body with a round lens.
+function drawStrip(rgb) {
+  const g = strip.getContext('2d');
+  g.clearRect(0, 0, strip.width, strip.height);
+  if (cells.length && cells[0][3] === 1) { g.fillStyle = '#100d0b'; g.beginPath(); g.roundRect(0, 0, strip.clientWidth, 22, 4); g.fill(); }
+  g.font = '10.5px ui-monospace, Menlo, monospace'; g.textAlign = 'center';
+  cells.forEach(([x, y, box, rows], i) => {
+    const on = rgb[i].some(Boolean);
+    g.fillStyle = on ? `rgba(${rgb[i]},.3)` : '#2a2421';
+    g.beginPath(); g.roundRect(x - box / 2, y - box / 2, box, box, box * 0.18); g.fill();
+    g.fillStyle = on ? `rgb(${rgb[i]})` : '#181310';
+    g.beginPath(); g.arc(x, y, box * 0.4, 0, 7); g.fill();
+    if (rows === 1 && (i === cells.length - 1 || (i % 5 === 0 && (cells.length - 1 - i) * (cells[1][0] - cells[0][0]) > 18))) { g.fillStyle = '#ab9c8d'; g.fillText(i, Math.max(7, Math.min(x, strip.clientWidth - 7)), 35); }
+  });
+}
+
+function draw() {
+  requestAnimationFrame(draw);
+  if (!dirty || !scene.w) return;
+  dirty = false;
+  const n = cells.length, level = $('dim').checked ? bright / 255 : bright ? 1 : 0, rgb = [];
+  let mA = n;
+  for (let i = 0; i < n; i++) {
+    const c = colour(i);
+    mA += (c[0] + c[1] + c[2]) / 255 * 20 * bright / 255;
+    rgb.push(c.map(v => screen(v * level)));
+  }
+  scene.draw(rgb);
+  drawStrip(rgb);
+  const p = $('power');
+  p.hidden = !n;
+  if (n) $('draw').textContent = `${n} LEDs, about ${Math.round(mA)} mA`;
+  p.style.setProperty('--load', Math.min(100, mA / 5) + '%');
+  p.className = mA > 500 ? 'over' : '';
+}
+
+function showTip(hit, x, y) {
+  const tip = $('tip');
+  tip.hidden = hit < 0;
+  if (hit < 0) return;
+  tip.textContent = `leds[${hit}]  rgb(${colour(hit).join(', ')})`;
+  tip.style.left = Math.max(4, Math.min(x + 14, scene.w - tip.offsetWidth - 4)) + 'px';
+  tip.style.top = Math.max(4, Math.min(y - 34, scene.h - 34)) + 'px';
+}
+canvas.onpointermove = e => {
+  let hit = -1, best = 16;
+  scene.places.forEach(([x, y], i) => { const d = Math.hypot(x - e.offsetX, y - e.offsetY); if (d < best) { best = d; hit = i; } });
+  showTip(hit, e.offsetX, e.offsetY);
+};
+strip.onpointermove = e => showTip(cells.findIndex(([x, y, b]) => Math.abs(x - e.offsetX) <= b / 2 + 2 && Math.abs(y - e.offsetY) <= b / 2 + 2), e.offsetX, scene.h);
+canvas.onpointerleave = strip.onpointerleave = () => { $('tip').hidden = true; };
+
+$('play').onclick = () => { setPaused(!paused); command('pause', paused ? 1 : 0); };
+$('step').onclick = () => {
+  if (!paused) { setPaused(true); command('pause', 1); } else command('step', 16667);
+};
+$('restart').onclick = () => command('restart');
+$('speed').onchange = e => command('speed', e.target.value);
+$('order').value = remember('order') || 'RGB';
+$('order').onchange = e => { remember('order', e.target.value); dirty = true; };
+$('dim').checked = remember('dim') === '1';
+$('dim').onchange = e => { remember('dim', e.target.checked ? '1' : '0'); dirty = true; };
+document.onkeydown = e => {
+  if (e.metaKey || e.ctrlKey || e.altKey || /SELECT|INPUT|BUTTON/.test(e.target.tagName)) return;
+  if (e.key === ' ') { e.preventDefault(); $('play').click(); }
+  if (e.key === 'ArrowRight') $('step').click();
+};
+if (!scene.gl) problem('The tree needs WebGL 2', 'Turn on hardware acceleration in your browser. The strip below still works.');
+new ResizeObserver(layout).observe(canvas.parentElement);
+new ResizeObserver(layout).observe(strip);
+requestAnimationFrame(draw);
+fetch('/shows').then(r => r.json()).then(list => {
+  const want = decodeURIComponent(location.hash.slice(1));
+  open(list.includes(want) ? want : list.includes('christmas') ? 'christmas' : list[0]);
+}).catch(() => { $('status').textContent = 'Disconnected. Is the simulator still running?'; });
+</script>
+</html>

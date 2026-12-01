@@ -1,4 +1,8 @@
-# 🎄 xmas-lights
+<p align="center">
+  <img src="docs/logo.svg" alt="xmas-lights logo: a Christmas tree made from a string of lights" width="180">
+</p>
+
+<h1 align="center">xmas-lights</h1>
 
 Programmable Christmas lights powered by an Arduino Uno and a strip of 50 WS2812B LEDs.
 Each folder in this repo is one complete light show. Pick a vibe, upload it, and the lights take it from there.
@@ -27,6 +31,26 @@ Each multi-pattern show switches to its next pattern every 8 to 10 seconds and l
 - 5V and GND from a suitable power supply
 
 At the default brightness the strip is happy running off USB. If you turn the brightness way up, power the LEDs from a dedicated 5V supply and connect its ground to the Arduino's GND.
+
+## 🖥️ Try it without the Arduino
+
+![The simulator in a browser: a Christmas tree in a dark room, playing the Christmas, Rainbow, Purple parade and Blues shows in turn](docs/simulator.gif)
+
+The simulator runs the real sketches on your computer and shows them on a virtual tree whose branches, room and presents are lit by the simulated LEDs (it needs a browser with WebGL 2). No board, arduino-cli or FastLED install needed, just [Node.js](https://nodejs.org) 20+ and a C++ compiler (on a Mac: `xcode-select --install`).
+
+```bash
+node simulator/server.mjs
+```
+
+Open <http://localhost:4180> and pick a show. Every time you save a sketch it rebuilds and restarts in about half a second, and compile errors appear on the page. New show folders appear in the list by themselves.
+
+- **Pattern** holds one pattern on repeat while you work on it. It works for any sketch with a `patterns[]` list and a `current` index.
+- **Pause**, **Step** and **Speed** help you check fast effects. Space pauses and the right arrow steps.
+- **Strip order** previews what happens if your LEDs expect a different colour order from the sketch.
+- **Real brightness** dims the preview to match `BRIGHTNESS`. The power estimate turns red above USB's 500 mA.
+- Hover over a light to see its index and colour.
+
+The simulator uses its own copy of FastLED's maths in [`simulator/shim`](simulator/shim), covering the commonly used functions. Some things only the real board can tell you: whether a sketch fits in the Uno's memory, how fast it runs there, and bugs from the Uno's 16-bit `int` (it is 32-bit here). FastLED's dithering, colour temperature and power limiting are not simulated. Do a final `arduino-cli compile` before you upload.
 
 ## 🚀 Quick start
 
@@ -86,3 +110,5 @@ The `rave` show flashes in time with the beat. If anyone watching is sensitive t
 ---
 
 Made with FastLED and plenty of festive spirit. 🎁
+
+The hardware was given to me as an office Secret Santa present at work. I later found out my Secret Santa was [jakepearse](https://github.com/jakepearse), so thank you to him! 🎅
