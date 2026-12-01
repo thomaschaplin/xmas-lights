@@ -1,0 +1,88 @@
+# 🎄 xmas-lights
+
+Programmable Christmas lights powered by an Arduino Uno and a strip of 50 WS2812B LEDs.
+Each folder in this repo is one complete light show. Pick a vibe, upload it, and the lights take it from there.
+
+## ✨ The shows
+
+| Sketch | Vibe | What it does |
+| --- | --- | --- |
+| [`christmas`](christmas/christmas.ino) | 🎅 Festive | Candy-cane stripes, classic twinkling bulbs, a starry night, snowfall, red and green sparkle, and the strip "decorating the tree" one light at a time |
+| [`blues`](blues/blues.ino) | 🌊 Ocean | Eight shades from navy to ice blue: rolling ocean waves, deep-sea bubbles, comets, ripples, zig-zags, block shuffles and icy twinkles |
+| [`purple-parade`](purple-parade/purple-parade.ino) | 💜 Regal | Violet, lavender and magenta marching bands, parade floats, confetti from the crowd, and a slow purple breathe |
+| [`rainbow`](rainbow/rainbow.ino) | 🌈 Colourful | Flowing rainbows, glitter, full-strip colour cycles, ripples, wipes, and a rainbow burst from the middle |
+| [`rave`](rave/rave.ino) | 🔊 128 BPM | Beat-synced neon flashes, laser chases, acid rainbows, block parties and a magenta/cyan split |
+| [`funky`](funky/funky.ino) | 🕺 Disco | Rainbow wave, confetti, juggling dots, a pink/cyan disco swap, and a pink heartbeat |
+| [`pink`](pink/pink.ino) | 💗 Smoke test | Every light solid pink. Use it to check the wiring works |
+| [`cylon`](cylon/cylon.ino) | 🤖 Retro | A single light sweeping back and forth |
+| [`blink`](blink/blink.ino) | 💡 Hello world | The first light blinking on and off |
+
+Each multi-pattern show switches to its next pattern every 8 to 10 seconds and loops forever.
+
+## 🔌 Hardware
+
+- Arduino Uno R3 (or a clone such as an Elegoo Uno)
+- A strip or string of **50 × WS2812B** addressable LEDs
+- LED data wire connected to **pin 6**
+- 5V and GND from a suitable power supply
+
+At the default brightness the strip is happy running off USB. If you turn the brightness way up, power the LEDs from a dedicated 5V supply and connect its ground to the Arduino's GND.
+
+## 🚀 Quick start
+
+Install [arduino-cli](https://arduino.github.io/arduino-cli/), the AVR board core and the [FastLED](https://fastled.io) library:
+
+```bash
+brew install arduino-cli
+arduino-cli core update-index
+arduino-cli core install arduino:avr
+arduino-cli lib install FastLED
+```
+
+Find the board's serial port:
+
+```bash
+arduino-cli board list
+```
+
+Compile and upload a show (replace the port with yours):
+
+```bash
+arduino-cli compile --fqbn arduino:avr:uno christmas
+arduino-cli upload -p /dev/cu.usbserial-XXXX --fqbn arduino:avr:uno christmas
+```
+
+The lights start about 3 seconds after the board restarts. The show stays on the board after you unplug it, so any USB phone charger can power it next to the tree.
+
+### 🩹 Upload says "not in sync"?
+
+Many Uno clones ship with the older bootloader, which only talks at 57600 baud. Upload as an old-bootloader Nano instead. It's the same chip, so this works fine:
+
+```bash
+arduino-cli upload -p /dev/cu.usbserial-XXXX --fqbn arduino:avr:nano:cpu=atmega328old christmas
+```
+
+## 🎛️ Make it yours
+
+Every sketch has the same settings at the top:
+
+```cpp
+#define NUM_LEDS 50       // how many LEDs are on your strip
+#define DATA_PIN 6        // which pin the data wire is on
+#define BRIGHTNESS 40     // 0–255
+#define MODE_SECONDS 10   // how long each pattern plays
+```
+
+`rave` also has a `BPM` setting so you can match it to your music.
+
+Each pattern is a plain function. To add your own, write a new one, then add it to the `patterns[]` list near the bottom of the sketch.
+
+**Colours look wrong?** If reds appear green, your strip uses a different colour order. Change the `addLeds` line to `FastLED.addLeds<CHIPSET, DATA_PIN, GRB>(...)`.
+
+## ⚠️ A note on flashing lights
+
+The `rave` show flashes in time with the beat. If anyone watching is sensitive to flashing lights, pick one of the calmer shows such as `christmas`, `blues` or `rainbow`.
+
+---
+
+Made with FastLED and plenty of festive spirit. 🎁
