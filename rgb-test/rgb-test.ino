@@ -12,13 +12,18 @@ CRGB leds[NUM_LEDS];
 // The base colour walks all the way round the colour wheel once every
 // MODE_SECONDS (256 steps x 39 ms is about 10 s), so every pattern shows every colour.
 uint8_t hue = 0;
-uint32_t patternStart = 0;
 
 // The classic test: wipe pure red, green, blue, then white along the strip.
 // If red shows up as green, the strip expects a different colour order.
 void primaryWipes() {
   const CRGB colours[] = { CRGB::Red, CRGB::Green, CRGB::Blue, CRGB::White };
-  uint16_t step = (millis() - patternStart) / 40;   // one light every 40 ms
+  // Start again from red whenever this pattern comes back round
+  static uint32_t started = 0, lastCalled = 0;
+  uint32_t now = millis();
+  if (now - lastCalled > 200) started = now;
+  lastCalled = now;
+
+  uint16_t step = (now - started) / 40;   // one light every 40 ms
   uint8_t which = (step / NUM_LEDS) % 4;
   uint8_t pos = step % NUM_LEDS;
   CRGB previous = (step < NUM_LEDS) ? CRGB::Black : colours[(which + 3) % 4];
@@ -97,7 +102,6 @@ void setup() {
   FastLED.addLeds<CHIPSET, DATA_PIN>(leds, NUM_LEDS);
   FastLED.setBrightness(BRIGHTNESS);
   random16_add_entropy(analogRead(A0));
-  patternStart = millis();
 }
 
 void loop() {
@@ -108,7 +112,6 @@ void loop() {
   EVERY_N_MILLISECONDS(39) { hue++; }
   EVERY_N_SECONDS(MODE_SECONDS) {
     current = (current + 1) % NUM_PATTERNS;
-    patternStart = millis();
     FastLED.clear();
   }
 }

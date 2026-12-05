@@ -17,6 +17,9 @@ typedef void (*Pattern)();
 #include "rainbow.h"
 #include "funky.h"
 #include "rave.h"
+#include "purple-white-disco.h"
+#include "festive-green.h"
+#include "rgb-test.h"
 #include "simple.h"
 
 struct Show {
@@ -38,6 +41,9 @@ const Show shows[] = {
   { PATTERNS(rainbow),      40, 10,  60, rainbow::tick },
   { PATTERNS(funky),        40,  8,  60, funky::tick },
   { PATTERNS(rave),         60,  8, 120, rave::tick },
+  { PATTERNS(purpleWhiteDisco), 40, 10, 60, nullptr },
+  { PATTERNS(festiveGreen), 64, 10,  60, festiveGreen::tick },
+  { PATTERNS(rgbTest),      40, 10,  60, rgbTest::tick },
   { PATTERNS(cylon),        10, 10,  60, nullptr },
   { PATTERNS(pink),         10, 10,  60, nullptr },
   { PATTERNS(blink),        10, 10,  60, nullptr },
