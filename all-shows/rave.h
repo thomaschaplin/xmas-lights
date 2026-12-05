@@ -55,5 +55,5 @@ void tick() {
   EVERY_N_MILLISECONDS(10) { hue++; }
 }
 
-const Pattern list[] = { beatFlash, laserChase, acidRainbow, blockParty, neonSplit };
+const Pattern list[] PROGMEM = { beatFlash, laserChase, acidRainbow, blockParty, neonSplit };
 }  // namespace rave

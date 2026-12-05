@@ -20,6 +20,12 @@ typedef void (*Pattern)();
 #include "purple-white-disco.h"
 #include "festive-green.h"
 #include "rgb-test.h"
+#include "fireworks.h"
+#include "fireside.h"
+#include "northern-lights.h"
+#include "warm-white.h"
+#include "sweet-shop.h"
+#include "bedtime.h"
 #include "simple.h"
 
 struct Show {
@@ -34,7 +40,9 @@ struct Show {
 #define PATTERNS(ns) ns::list, sizeof(ns::list) / sizeof(ns::list[0])
 
 // The order the reset button steps through them. Reorder, or remove any you don't want.
-const Show shows[] = {
+// This list and every show's pattern list live in flash (PROGMEM) rather than RAM,
+// because the Uno only has 2 KB of RAM and would otherwise run short.
+const Show shows[] PROGMEM = {
   { PATTERNS(christmas),    40, 10,  60, nullptr },
   { PATTERNS(blues),        40, 10,  60, nullptr },
   { PATTERNS(purpleParade), 40, 10,  60, nullptr },
@@ -44,6 +52,12 @@ const Show shows[] = {
   { PATTERNS(purpleWhiteDisco), 40, 10, 60, nullptr },
   { PATTERNS(festiveGreen), 64, 10,  60, festiveGreen::tick },
   { PATTERNS(rgbTest),      40, 10,  60, rgbTest::tick },
+  { PATTERNS(fireworks),    40, 12,  60, nullptr },
+  { PATTERNS(fireside),     40, 15,  60, nullptr },
+  { PATTERNS(northernLights), 40, 15, 60, nullptr },
+  { PATTERNS(warmWhite),    40, 15,  60, nullptr },
+  { PATTERNS(sweetShop),    40, 10,  60, nullptr },
+  { PATTERNS(bedtime),      40, 20,  30, bedtime::tick },
   { PATTERNS(cylon),        10, 10,  60, nullptr },
   { PATTERNS(pink),         10, 10,  60, nullptr },
   { PATTERNS(blink),        10, 10,  60, nullptr },
@@ -59,6 +73,7 @@ uint32_t bootMark __attribute__((section(".noinit")));
 const uint32_t BOOT_MARK = 0x58AA5E75;
 
 uint8_t show = 0;
+Show current;   // RAM copy of the show that is playing
 uint8_t pattern = 0;
 uint32_t patternStarted = 0;
 
@@ -88,13 +103,15 @@ void setup() {
   FastLED.addLeds<CHIPSET, DATA_PIN>(leds, NUM_LEDS);
   random16_add_entropy(analogRead(A0));
   announceShow();
-  FastLED.setBrightness(shows[show].brightness);
+  memcpy_P(&current, &shows[show], sizeof(Show));
+  FastLED.setBrightness(current.brightness);
   patternStarted = millis();
 }
 
 void loop() {
-  const Show &s = shows[show];
-  s.patterns[pattern]();
+  const Show &s = current;
+  Pattern draw = (Pattern)pgm_read_ptr(&s.patterns[pattern]);
+  draw();
   FastLED.show();
   FastLED.delay(1000 / s.fps);
   if (s.tick) s.tick();

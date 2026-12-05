@@ -74,5 +74,5 @@ void centreBurst() {
   if (dist <= mid) leds[mid - dist] = colour;
 }
 
-const Pattern list[] = { mirrorBall, beatBlocks, dancers, purpleWhiteWave, beatFlash, centreBurst };
+const Pattern list[] PROGMEM = { mirrorBall, beatBlocks, dancers, purpleWhiteWave, beatFlash, centreBurst };
 }  // namespace purpleWhiteDisco

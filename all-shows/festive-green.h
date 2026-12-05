@@ -91,5 +91,5 @@ void tick() {
   FastLED.setBrightness(beatsin8(BREATHS_PER_MINUTE, MIN_BRIGHTNESS, MAX_BRIGHTNESS));
 }
 
-const Pattern list[] = { evergreenFlow, goldenBaubles, hollyAndBerries, garlandChase, snowOnPines, emeraldGlow };
+const Pattern list[] PROGMEM = { evergreenFlow, goldenBaubles, hollyAndBerries, garlandChase, snowOnPines, emeraldGlow };
 }  // namespace festiveGreen

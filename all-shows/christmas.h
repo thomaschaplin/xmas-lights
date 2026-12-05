@@ -82,5 +82,5 @@ void decorateTree() {
   if (filled == NUM_LEDS && random8() < 80) leds[random16(NUM_LEDS)] = CRGB::White;
 }
 
-const Pattern list[] = { candyCane, classicBulbs, starryNight, snowfall, festiveSparkle, decorateTree };
+const Pattern list[] PROGMEM = { candyCane, classicBulbs, starryNight, snowfall, festiveSparkle, decorateTree };
 }  // namespace christmas

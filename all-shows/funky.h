@@ -42,5 +42,5 @@ void tick() {
   EVERY_N_MILLISECONDS(20) { hue++; }
 }
 
-const Pattern list[] = { rainbowWave, confetti, juggle, discoStrobe, pinkPulse };
+const Pattern list[] PROGMEM = { rainbowWave, confetti, juggle, discoStrobe, pinkPulse };
 }  // namespace funky

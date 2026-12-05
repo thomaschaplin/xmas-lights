@@ -55,5 +55,5 @@ void tick() {
   EVERY_N_MILLISECONDS(20) { hue++; }
 }
 
-const Pattern list[] = { flowingRainbow, rainbowGlitter, colourCycle, rainbowRipple, rainbowWipe, rainbowBurst };
+const Pattern list[] PROGMEM = { flowingRainbow, rainbowGlitter, colourCycle, rainbowRipple, rainbowWipe, rainbowBurst };
 }  // namespace rainbow

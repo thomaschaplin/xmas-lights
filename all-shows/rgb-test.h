@@ -87,7 +87,7 @@ void tick() {
   EVERY_N_MILLISECONDS(39) { hue++; }
 }
 
-const Pattern list[] = {
+const Pattern list[] PROGMEM = {
   primaryWipes, wholeWheel, breathingRainbow, colourSteps,
   colourComet, kaleidoscope, plasma, colourConfetti
 };
