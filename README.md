@@ -87,6 +87,14 @@ Many Uno clones ship with the older bootloader, which only talks at 57600 baud. 
 arduino-cli upload -p /dev/cu.usbserial-XXXX --fqbn arduino:avr:nano:cpu=atmega328old christmas
 ```
 
+### 🍎 Compile says "bad CPU type in executable"?
+
+The compiler that comes with the Arduino AVR core is built for Intel Macs. On an Apple Silicon Mac, install Rosetta once and compile again:
+
+```bash
+softwareupdate --install-rosetta --agree-to-license
+```
+
 ## 🔁 All shows on one board
 
 Upload `all-shows` once and every show is on the board:
