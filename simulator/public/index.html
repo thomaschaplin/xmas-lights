@@ -97,7 +97,8 @@ select { appearance: none; padding: 7px 30px 7px 14px; color: var(--text); backg
     <div class="group">
       <button id="play" title="Space">Pause</button>
       <button id="step" title="Right arrow: advance 1/60 second">Step</button>
-      <button id="restart">Restart</button>
+      <button id="restart" title="Unplug and plug back in">Restart</button>
+      <button id="reset" title="Press the board's reset button. all-shows moves on to its next show">Reset button</button>
     </div>
     <label>Speed <select id="speed"><option value="0.1">0.1×</option><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="5">5×</option></select></label>
     <label>Strip order <select id="order" title="The colour order your physical LEDs expect"><option>RGB</option><option>GRB</option><option>BRG</option><option>RBG</option><option>GBR</option><option>BGR</option></select></label>
@@ -306,6 +307,7 @@ $('step').onclick = () => {
   if (!paused) { setPaused(true); command('pause', 1); } else command('step', 16667);
 };
 $('restart').onclick = () => command('restart');
+$('reset').onclick = () => command('reset');
 $('speed').onchange = e => command('speed', e.target.value);
 $('order').value = remember('order') || 'RGB';
 $('order').onchange = e => { remember('order', e.target.value); dirty = true; };

@@ -20,6 +20,8 @@ class Client {
     this.show = show;
     this.settings = { pause: 0, speed: 1, pattern: -1 };
     this.generation = 0;
+    this.eeprom = '';   // the board's EEPROM, kept while the page is open
+    this.noinit = null; // memory that survives the reset button, for the next start
   }
   send(type, data) { this.res.write(`event: ${type}\ndata: ${JSON.stringify(data)}\n\n`); }
   stop() {
@@ -39,7 +41,10 @@ class Client {
     this.stop();
     if (this.settings.pattern >= result.info.patterns.length) this.settings.pattern = -1;
     this.send('started', { ...result.info, ms: Date.now() - began, settings: this.settings });
-    const child = this.child = spawn(result.binary, { stdio: ['pipe', 'pipe', 'pipe'] });
+    const env = { ...process.env, SIM_EEPROM: this.eeprom };
+    if (this.noinit !== null) env.SIM_NOINIT = this.noinit;
+    this.noinit = null;
+    const child = this.child = spawn(result.binary, { env, stdio: ['pipe', 'pipe', 'pipe'] });
     child.stdin.on('error', () => {});
     child.on('error', e => this.send('failed', { error: e.message }));
     child.on('exit', (code, signal) => {
@@ -55,6 +60,8 @@ class Client {
         if (this.res.writableLength < 1 << 18) this.send('frame', rest.join(' '));
       } else if (kind === 'P') this.send('pattern', Number(rest[0]));
       else if (kind === 'S') this.send('serial', Buffer.from(rest[0] || '', 'hex').toString());
+      else if (kind === 'E') this.eeprom = rest[0] || '';
+      else if (kind === 'R') { this.noinit = rest[0] || ''; this.stop(); this.start(); }
     });
     for (const [k, v] of Object.entries(this.settings)) this.command(k, v);
     if (this.settings.pause) this.command('step', 40000);
@@ -103,7 +110,7 @@ const server = http.createServer((req, res) => {
     const name = url.searchParams.get('name'), value = Number(url.searchParams.get('value'));
     if (!client || !Number.isFinite(value)) return reply(res, 400, 'Bad command');
     if (name === 'restart') client.start();
-    else if (['pause', 'speed', 'pattern', 'step'].includes(name)) client.command(name, value);
+    else if (['pause', 'speed', 'pattern', 'step', 'reset'].includes(name)) client.command(name, value);
     else return reply(res, 400, 'Bad command');
     return reply(res, 200, 'ok');
   }

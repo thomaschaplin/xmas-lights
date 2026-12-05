@@ -11,6 +11,7 @@ Each folder in this repo is one complete light show. Pick a vibe, upload it, and
 
 | Sketch | Vibe | What it does |
 | --- | --- | --- |
+| [`all-shows`](all-shows/all-shows.ino) | 🎁 All of them | Every show below in one upload. Press the board's reset button to move on to the next one ([how it works](#-all-shows-on-one-board)) |
 | [`christmas`](christmas/christmas.ino) | 🎅 Festive | Candy-cane stripes, classic twinkling bulbs, a starry night, snowfall, red and green sparkle, and the strip "decorating the tree" one light at a time |
 | [`blues`](blues/blues.ino) | 🌊 Ocean | Eight shades from navy to ice blue: rolling ocean waves, deep-sea bubbles, comets, ripples, zig-zags, block shuffles and icy twinkles |
 | [`purple-parade`](purple-parade/purple-parade.ino) | 💜 Regal | Violet, lavender and magenta marching bands, parade floats, confetti from the crowd, and a slow purple breathe |
@@ -86,6 +87,25 @@ Many Uno clones ship with the older bootloader, which only talks at 57600 baud. 
 arduino-cli upload -p /dev/cu.usbserial-XXXX --fqbn arduino:avr:nano:cpu=atmega328old christmas
 ```
 
+## 🔁 All shows on one board
+
+Upload `all-shows` once and every show is on the board:
+
+```bash
+arduino-cli compile --fqbn arduino:avr:uno all-shows
+arduino-cli upload -p /dev/cu.usbserial-XXXX --fqbn arduino:avr:uno all-shows
+```
+
+- **Press the reset button** on the Arduino to move on to the next show. After the last one it goes back to the first.
+- When a show starts, the first few lights glow gold for a second to show which number it is: 1 light for `christmas`, 2 for `blues`, and so on.
+- **The board remembers its show** after you unplug it, so it comes back on with the show you last picked.
+
+The order is christmas, blues, purple-parade, rainbow, funky, rave, cylon, pink, blink. To change the order or leave some out, edit the `shows[]` list in [`all-shows.ino`](all-shows/all-shows.ino). Each show's patterns are copied into a file in [`all-shows`](all-shows), so if you change a show, change its copy there as well.
+
+How the board tells the button from a power cut: the Uno wipes its memory when it powers up but not when you press reset, so the sketch leaves a marker in memory and checks for it at start-up. Uploading resets the board in the same way, so after an upload it may start on the show after the one it was on.
+
+In the simulator, **Reset button** presses the reset button and **Restart** is like unplugging and plugging back in.
+
 ## 🎛️ Make it yours
 
 Every sketch has the same settings at the top:
@@ -105,7 +125,7 @@ Each pattern is a plain function. To add your own, write a new one, then add it 
 
 ## ⚠️ A note on flashing lights
 
-The `rave` show flashes in time with the beat. If anyone watching is sensitive to flashing lights, pick one of the calmer shows such as `christmas`, `blues` or `rainbow`.
+The `rave` show flashes in time with the beat, and it is also one of the shows in `all-shows`. If anyone watching is sensitive to flashing lights, pick one of the calmer shows such as `christmas`, `blues` or `rainbow`.
 
 ## 📄 Licence
 

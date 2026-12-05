@@ -49,6 +49,14 @@ export function addPrototypes(source, file) {
     + `\n#line ${line} ${JSON.stringify(file)}\n` + source.slice(at);
 }
 
+// On the board, a variable in the .noinit section keeps its value through a press of
+// the reset button. Here each one is registered so the runner can carry it across.
+export function keepNoInit(source) {
+  return source.replace(
+    /^([ \t]*[A-Za-z_][\w:<> \t]*?[\s*])([A-Za-z_]\w*)(\s*\[[^\]\n]*\])?\s*__attribute__\s*\(\(\s*section\s*\(\s*"\.noinit"\s*\)\s*\)\)\s*;/gm,
+    (_, type, name, dims = '') => `${type}${name}${dims}; static sim::NoInit simNoInit_${name}(&${name}, sizeof ${name});`);
+}
+
 const run = (cmd, args) => new Promise(resolve =>
   execFile(cmd, args, { maxBuffer: 1 << 24 }, (error, stdout, stderr) => resolve({ error, stderr })));
 
@@ -62,7 +70,7 @@ export async function build(show) {
   const info = inspect(source);
   if (!tabs.length || !source.trim()) return { error: `${show}.ino is missing or empty.`, info };
 
-  const main = `#include "Arduino.h"\n${addPrototypes(source, `${show}/${tabs[0]}`)}\n`
+  const main = `#include "Arduino.h"\n${keepNoInit(addPrototypes(source, `${show}/${tabs[0]}`))}\n`
     + (info.patterns.length ? `#define SIM_PATTERNS ${info.patterns.length}\n` : '')
     + `#line 1 "simulator"\n#include "runner.h"\n`;
 
