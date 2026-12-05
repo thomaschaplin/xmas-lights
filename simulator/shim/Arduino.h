@@ -54,6 +54,8 @@ using std::abs;
 #define pgm_read_byte(p) (*(const uint8_t *)(p))
 #define pgm_read_word(p) (*(const uint16_t *)(p))
 #define pgm_read_dword(p) (*(const uint32_t *)(p))
+#define pgm_read_ptr(p) (*(void *const *)(p))
+#define memcpy_P memcpy
 #define PI 3.1415926535897932
 #define TWO_PI 6.283185307179586
 #define bitRead(v, b) (((v) >> (b)) & 1)

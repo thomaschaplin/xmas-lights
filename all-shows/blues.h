@@ -114,5 +114,5 @@ void zigZag() {
   }
 }
 
-const Pattern list[] = { oceanWaves, blockShuffle, cometJuggle, deepSeaBubbles, zigZag, ripples, bluePump, icyTwinkle };
+const Pattern list[] PROGMEM = { oceanWaves, blockShuffle, cometJuggle, deepSeaBubbles, zigZag, ripples, bluePump, icyTwinkle };
 }  // namespace blues

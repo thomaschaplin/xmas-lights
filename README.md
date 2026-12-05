@@ -18,11 +18,20 @@ Each folder in this repo is one complete light show. Pick a vibe, upload it, and
 | [`rainbow`](rainbow/rainbow.ino) | 🌈 Colourful | Flowing rainbows, glitter, full-strip colour cycles, ripples, wipes, and a rainbow burst from the middle |
 | [`rave`](rave/rave.ino) | 🔊 128 BPM | Beat-synced neon flashes, laser chases, acid rainbows, block parties and a magenta/cyan split |
 | [`funky`](funky/funky.ino) | 🕺 Disco | Rainbow wave, confetti, juggling dots, a pink/cyan disco swap, and a pink heartbeat |
+| [`purple-white-disco`](purple-white-disco/purple-white-disco.ino) | 🪩 120 BPM | A purple mirror ball with white glints, beat-swapping blocks, white dancers, a purple-to-white wave, a white flash on every bar, and sparks bursting from the middle |
+| [`festive-green`](festive-green/festive-green.ino) | 🎄 Evergreen | Gliding garlands, golden baubles, holly with red berries, marching bands of green, snow on the pines and an emerald glow, while the whole strip slowly breathes from dim to bright |
+| [`rgb-test`](rgb-test/rgb-test.ino) | 🎨 Every colour | Red, green, blue and white wipes to check the wiring, then the whole colour wheel as a solid fade, breathing rainbow, colour steps, comets, a kaleidoscope, plasma and confetti |
+| [`fireworks`](fireworks/fireworks.ino) | 🎆 Bonfire night | Rockets climb the tree and burst into colour, golden willows droop back down, white glitter crackles, and a grand finale fills the sky |
+| [`fireside`](fireside/fireside.ino) | 🔥 Cosy | A flickering log fire rising up the tree, a roaring blaze, glowing embers with the odd crackle, and warm firelight dancing on the walls |
+| [`northern-lights`](northern-lights/northern-lights.ino) | 🌌 Arctic | Slow curtains of green, teal and violet drifting across a starry sky, sweeping bands, faint glimmers and an aurora rippling up from the bottom |
+| [`warm-white`](warm-white/warm-white.ino) | 🕯️ Classic | Old-fashioned warm white bulbs: a gentle twinkle, catching-the-light sparkles, a string of old fairy lights with a loose bulb, and a slow glow |
+| [`sweet-shop`](sweet-shop/sweet-shop.ino) | 🍬 Pastel | Bubblegum, mint, lemon and lilac: candy stripes, popping bonbons, a pick 'n' mix shuffle and a melting pastel swirl |
+| [`bedtime`](bedtime/bedtime.ino) | 😴 Sleepy | Soft moonlight, a warm lullaby glow and sleepy stars, dimming slowly over 30 minutes to a faint night light |
 | [`pink`](pink/pink.ino) | 💗 Smoke test | Every light solid pink. Use it to check the wiring works |
 | [`cylon`](cylon/cylon.ino) | 🤖 Retro | A single light sweeping back and forth |
 | [`blink`](blink/blink.ino) | 💡 Hello world | The first light blinking on and off |
 
-Each multi-pattern show switches to its next pattern every 8 to 10 seconds and loops forever.
+Each multi-pattern show switches to its next pattern every 8 to 20 seconds and loops forever.
 
 ## 🔌 Hardware
 
@@ -105,10 +114,31 @@ arduino-cli upload -p /dev/cu.usbserial-XXXX --fqbn arduino:avr:uno all-shows
 ```
 
 - **Press the reset button** on the Arduino to move on to the next show. After the last one it goes back to the first.
-- When a show starts, the first few lights glow gold for a second to show which number it is: 1 light for `christmas`, 2 for `blues`, and so on.
+- When a show starts, the first few lights glow gold for a second to show which number it is. Count the gold lights and look it up below.
 - **The board remembers its show** after you unplug it, so it comes back on with the show you last picked.
 
-The order is christmas, blues, purple-parade, rainbow, funky, rave, cylon, pink, blink. To change the order or leave some out, edit the `shows[]` list in [`all-shows.ino`](all-shows/all-shows.ino). Each show's patterns are copied into a file in [`all-shows`](all-shows), so if you change a show, change its copy there as well.
+| Gold lights | Show |
+| :---: | --- |
+| 1 | 🎅 `christmas` |
+| 2 | 🌊 `blues` |
+| 3 | 💜 `purple-parade` |
+| 4 | 🌈 `rainbow` |
+| 5 | 🕺 `funky` |
+| 6 | 🔊 `rave` |
+| 7 | 🪩 `purple-white-disco` |
+| 8 | 🎄 `festive-green` |
+| 9 | 🎨 `rgb-test` |
+| 10 | 🎆 `fireworks` |
+| 11 | 🔥 `fireside` |
+| 12 | 🌌 `northern-lights` |
+| 13 | 🕯️ `warm-white` |
+| 14 | 🍬 `sweet-shop` |
+| 15 | 😴 `bedtime` |
+| 16 | 🤖 `cylon` |
+| 17 | 💗 `pink` |
+| 18 | 💡 `blink` |
+
+After 18 it goes back to 1. To change the order or leave some out, edit the `shows[]` list in [`all-shows.ino`](all-shows/all-shows.ino). Each show's patterns are copied into a file in [`all-shows`](all-shows), so if you change a show, change its copy there as well.
 
 How the board tells the button from a power cut: the Uno wipes its memory when it powers up but not when you press reset, so the sketch leaves a marker in memory and checks for it at start-up. Uploading resets the board in the same way, so after an upload it may start on the show after the one it was on.
 
@@ -129,11 +159,11 @@ Every sketch has the same settings at the top:
 
 Each pattern is a plain function. To add your own, write a new one, then add it to the `patterns[]` list near the bottom of the sketch.
 
-**Colours look wrong?** If reds appear green, your strip uses a different colour order. Change the `addLeds` line to `FastLED.addLeds<CHIPSET, DATA_PIN, GRB>(...)`.
+**Colours look wrong?** Upload `rgb-test`: its first pattern wipes red, then green, then blue. If reds appear green, your strip uses a different colour order. Change the `addLeds` line to `FastLED.addLeds<CHIPSET, DATA_PIN, GRB>(...)`.
 
 ## ⚠️ A note on flashing lights
 
-The `rave` show flashes in time with the beat, and it is also one of the shows in `all-shows`. If anyone watching is sensitive to flashing lights, pick one of the calmer shows such as `christmas`, `blues` or `rainbow`.
+The `rave` and `purple-white-disco` shows flash in time with the beat, and both are in `all-shows`. If anyone watching is sensitive to flashing lights, pick one of the calmer shows such as `christmas`, `blues` or `rainbow`.
 
 ## 📄 Licence
 

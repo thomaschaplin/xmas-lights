@@ -61,5 +61,5 @@ void purpleBreathe() {
   fill_solid(leds, NUM_LEDS, blend(DEEP_VIOLET, MAGENTA, mix));
 }
 
-const Pattern list[] = { marchingBands, purpleFlow, floatParade, confettiCrowd, purpleBreathe };
+const Pattern list[] PROGMEM = { marchingBands, purpleFlow, floatParade, confettiCrowd, purpleBreathe };
 }  // namespace purpleParade

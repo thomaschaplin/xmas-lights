@@ -10,7 +10,7 @@ void sweep() {
   if (step < NUM_LEDS) leds[step] = CRGB::Green;
   else leds[NUM_LEDS * 2 - 1 - step] = CRGB::Blue;
 }
-const Pattern list[] = { sweep };
+const Pattern list[] PROGMEM = { sweep };
 }  // namespace cylon
 
 namespace pink {
@@ -18,7 +18,7 @@ namespace pink {
 void solid() {
   fill_solid(leds, NUM_LEDS, CRGB::DeepPink);
 }
-const Pattern list[] = { solid };
+const Pattern list[] PROGMEM = { solid };
 }  // namespace pink
 
 namespace blink {
@@ -27,5 +27,5 @@ void firstLight() {
   fill_solid(leds, NUM_LEDS, CRGB::Black);
   if ((millis() / 1000) % 2 == 0) leds[0] = CRGB::White;
 }
-const Pattern list[] = { firstLight };
+const Pattern list[] PROGMEM = { firstLight };
 }  // namespace blink
