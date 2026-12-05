@@ -14,6 +14,11 @@ namespace sim {
 uint64_t nowMicros();
 void advance(uint64_t us);
 void serialWrite(const std::string &text);
+void keepAcrossReset(void *data, size_t size);
+// Variables marked __attribute__((section(".noinit"))) keep their value when
+// the reset button is pressed, as on the board. The simulator rewrites the mark
+// into one of these.
+struct NoInit { NoInit(void *data, size_t size) { keepAcrossReset(data, size); } };
 }
 
 typedef uint8_t byte;

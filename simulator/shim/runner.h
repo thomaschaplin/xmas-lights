@@ -1,8 +1,10 @@
 // Runs a sketch against the wall clock, reporting frames on stdout and taking
 // commands on stdin. Included after the sketch by the generated main file.
 //   out: F <ms> <brightness> <hex wire bytes> | P <pattern> | S <serial text as hex>
+//        E <EEPROM as hex> when it changes | R <.noinit memory as hex> when reset is pressed
 // With SIM_PREVIEW set it runs flat out for a moment, prints its fullest frame and exits.
-//   in:  pause 0|1 | step <us> | speed <x> | pattern <n, -1 = automatic>
+//   in:  pause 0|1 | step <us> | speed <x> | pattern <n, -1 = automatic> | reset 0
+// The server restarts it after R, passing back SIM_NOINIT, and always passes SIM_EEPROM.
 #pragma once
 #include <atomic>
 #include <chrono>
@@ -10,6 +12,8 @@
 #include <sstream>
 #include <thread>
 #include <unistd.h>
+#include <vector>
+#include "EEPROM.h"
 
 namespace sim {
 using Clock = std::chrono::steady_clock;
@@ -19,6 +23,7 @@ static std::atomic<bool> paused_{false};
 static std::atomic<int64_t> step_{0};
 static std::atomic<double> speed_{1};
 static std::atomic<int> pattern_{-1};
+static std::atomic<bool> reset_{false};
 static std::string pending_, sent_;
 static Clock::time_point lastEmit_, anchorReal_;
 static uint64_t anchorVirt_ = 0;
@@ -46,6 +51,29 @@ static std::string hex(const uint8_t *d, size_t n) {
 }
 void serialWrite(const std::string &t) { out("S " + hex((const uint8_t *)t.data(), t.size())); }
 
+static std::vector<std::pair<uint8_t *, size_t>> &kept() { static std::vector<std::pair<uint8_t *, size_t>> k; return k; }
+void keepAcrossReset(void *data, size_t size) { kept().push_back({(uint8_t *)data, size}); }
+void eepromChanged() { if (!preview_) out("E " + hex(EEPROM.data, sizeof EEPROM.data)); }
+static void unhex(const char *text, uint8_t *d, size_t n) {
+  for (size_t i = 0; i < n && text[0] && text[1]; i++, text += 2) d[i] = (uint8_t)std::stoi(std::string(text, 2), nullptr, 16);
+}
+// Hands the memory that survives a reset to the server, which starts a fresh copy with it.
+static void pressReset() {
+  std::string all;
+  for (auto [d, n] : kept()) all += hex(d, n);
+  out("R " + all);
+  while (true) std::this_thread::sleep_for(std::chrono::seconds(1));
+}
+static void restore() {
+  if (const char *e = getenv("SIM_EEPROM")) unhex(e, EEPROM.data, sizeof EEPROM.data);
+  const char *k = getenv("SIM_NOINIT");
+  for (auto [d, n] : kept()) {
+    if (!k) break;
+    unhex(k, d, n);
+    k += std::min(strlen(k), n * 2);
+  }
+}
+
 static void flush(bool force = false) {
   if (pending_.empty()) return;
   auto t = Clock::now();
@@ -59,6 +87,7 @@ static void reanchor() { anchorReal_ = Clock::now(); anchorVirt_ = now_; anchorS
 
 static void pace() {
   while (true) {
+    if (reset_) pressReset();
     if (paused_ && step_ <= 0) {
       flush(true);
       std::this_thread::sleep_for(std::chrono::milliseconds(8));
@@ -80,6 +109,7 @@ void advance(uint64_t us) {
     now_ += chunk;
     us -= chunk;
     if (preview_ && now_ > previewEnd_) { if (!sent_.empty()) out("F 0 " + sent_); _exit(0); }
+    if (reset_) pressReset();
     if (!ready_) continue;
     if (paused_ && step_ > 0) step_ -= (int64_t)chunk;
     static uint64_t lastPace = 0;
@@ -96,6 +126,7 @@ static void commands() {
     else if (cmd == "step") step_ = (int64_t)v;
     else if (cmd == "speed") { if (v > 0) speed_ = v; }
     else if (cmd == "pattern") pattern_ = (int)v;
+    else if (cmd == "reset") reset_ = true;
   }
   _exit(0);  // the server went away
 }
@@ -125,6 +156,7 @@ void CFastLED::show() {
 int main() {
   srand((unsigned)std::chrono::system_clock::now().time_since_epoch().count());
   sim::preview_ = getenv("SIM_PREVIEW") != nullptr;
+  if (!sim::preview_) sim::restore();
   if (!sim::preview_) std::thread(sim::commands).detach();
   setup();
   if (sim::preview_) sim::previewEnd_ = sim::now_ + 1200000;
